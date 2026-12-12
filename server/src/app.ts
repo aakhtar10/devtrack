@@ -1,0 +1,52 @@
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import mongoose from "mongoose";
+
+import { env } from "./config/env.js";
+import {
+  notFound,
+  errorHandler,
+} from "./middleware/error.middleware.js";
+
+export const app = express();
+
+// Security middleware
+app.use(helmet());
+
+// Cross-origin resource sharing
+app.use(
+  cors({
+    origin: env.CLIENT_URL,
+  })
+);
+
+// Request body parsing
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Health-check endpoint
+app.get("/api/health", (_req, res) => {
+  const isDatabaseConnected =
+    mongoose.connection.readyState === 1;
+
+  res.status(isDatabaseConnected ? 200 : 503).json({
+    success: isDatabaseConnected,
+    message: isDatabaseConnected
+      ? "DevTrack API is running"
+      : "Database is unavailable",
+    data: {
+      database: isDatabaseConnected
+        ? "connected"
+        : "disconnected",
+      uptime: process.uptime(),
+      timestamp: new Date().toISOString(),
+    },
+  });
+});
+
+// Future API routes will be registered here
+
+// Error-handling middleware
+app.use(notFound);
+app.use(errorHandler);
