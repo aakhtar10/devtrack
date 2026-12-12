@@ -57,6 +57,29 @@ const membershipAdminErrors = {
   ...membershipScopedErrors,
   "403": response("Admin access required", "ErrorResponse"),
 };
+
+const projectIdParam = {
+  name: "projectId",
+  in: "path",
+  required: true,
+  description: "Project MongoDB ObjectId",
+  schema: {
+    type: "string",
+    pattern: "^[a-fA-F0-9]{24}$",
+  },
+};
+
+const projectErrors = {
+  "400": response("Invalid input", "ErrorResponse"),
+  "401": response("Unauthorized", "ErrorResponse"),
+  "404": response("Resource not found", "ErrorResponse"),
+  "500": response("Internal server error", "ErrorResponse"),
+};
+
+const projectAdminErrors = {
+  ...projectErrors,
+  "403": response("Admin access required", "ErrorResponse"),
+};
 export const swaggerDocument = {
   openapi: "3.0.3",
 
@@ -424,6 +447,104 @@ MembershipDeletionResponse: {
     },
   },
 },
+CreateProjectInput: {
+  type: "object",
+  required: ["name"],
+  additionalProperties: false,
+  properties: {
+    name: {
+      type: "string",
+      minLength: 2,
+      maxLength: 100,
+      example: "Backend API",
+    },
+    description: {
+      type: "string",
+      maxLength: 1000,
+      example: "DevTrack backend development",
+    },
+  },
+},
+
+UpdateProjectInput: {
+  type: "object",
+  minProperties: 1,
+  additionalProperties: false,
+  properties: {
+    name: {
+      type: "string",
+      minLength: 2,
+      maxLength: 100,
+    },
+    description: {
+      type: "string",
+      maxLength: 1000,
+    },
+  },
+},
+
+Project: {
+  type: "object",
+  properties: {
+    id: { type: "string" },
+    name: { type: "string" },
+    description: { type: "string" },
+    organizationId: { type: "string" },
+    createdBy: { type: "string" },
+    createdAt: {
+      type: "string",
+      format: "date-time",
+    },
+    updatedAt: {
+      type: "string",
+      format: "date-time",
+    },
+  },
+},
+
+ProjectResponse: {
+  type: "object",
+  properties: {
+    success: { type: "boolean" },
+    message: { type: "string" },
+    data: {
+      $ref: "#/components/schemas/Project",
+    },
+  },
+},
+
+ProjectListResponse: {
+  type: "object",
+  properties: {
+    success: { type: "boolean" },
+    message: { type: "string" },
+    data: {
+      type: "array",
+      items: {
+        $ref: "#/components/schemas/Project",
+      },
+    },
+  },
+},
+
+ProjectDeletionResponse: {
+  type: "object",
+  properties: {
+    success: { type: "boolean" },
+    message: { type: "string" },
+    data: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        deletedIssues: {
+          type: "integer",
+          minimum: 0,
+          example: 3,
+        },
+      },
+    },
+  },
+},
     },
   },
 
@@ -670,6 +791,87 @@ MembershipDeletionResponse: {
         "MembershipDeletionResponse"
       ),
       ...membershipScopedErrors,
+    },
+  },
+},
+"/organizations/{orgId}/projects": {
+  parameters: [organizationIdParam],
+
+  post: {
+    tags: ["Projects"],
+    summary: "Create a project",
+    description: "Requires an active admin membership.",
+    security: [{ bearerAuth: [] }],
+    requestBody: requestBody("CreateProjectInput"),
+    responses: {
+      "201": response(
+        "Project created successfully",
+        "ProjectResponse"
+      ),
+      ...projectAdminErrors,
+    },
+  },
+
+  get: {
+    tags: ["Projects"],
+    summary: "List organization projects",
+    security: [{ bearerAuth: [] }],
+    responses: {
+      "200": response(
+        "Projects retrieved successfully",
+        "ProjectListResponse"
+      ),
+      ...projectErrors,
+    },
+  },
+},
+
+"/organizations/{orgId}/projects/{projectId}": {
+  parameters: [
+    organizationIdParam,
+    projectIdParam,
+  ],
+
+  get: {
+    tags: ["Projects"],
+    summary: "Retrieve project details",
+    security: [{ bearerAuth: [] }],
+    responses: {
+      "200": response(
+        "Project retrieved successfully",
+        "ProjectResponse"
+      ),
+      ...projectErrors,
+    },
+  },
+
+  patch: {
+    tags: ["Projects"],
+    summary: "Update project",
+    description: "Requires an active admin membership.",
+    security: [{ bearerAuth: [] }],
+    requestBody: requestBody("UpdateProjectInput"),
+    responses: {
+      "200": response(
+        "Project updated successfully",
+        "ProjectResponse"
+      ),
+      ...projectAdminErrors,
+    },
+  },
+
+  delete: {
+    tags: ["Projects"],
+    summary: "Delete project",
+    description:
+      "Deletes the project and its associated issues within a MongoDB transaction. Requires administrator access.",
+    security: [{ bearerAuth: [] }],
+    responses: {
+      "200": response(
+        "Project deleted successfully",
+        "ProjectDeletionResponse"
+      ),
+      ...projectAdminErrors,
     },
   },
 },

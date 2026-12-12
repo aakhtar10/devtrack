@@ -1,13 +1,15 @@
 import { createServer } from "node:http";
-import { app } from "./app.js";
-import { env } from "./config/env.js";
+import { app } from "./app.ts";
+import { env } from "./config/env.ts";
 import {
   connectDatabase,
   disconnectDatabase,
-} from "./config/database.js";
-import { UserModel } from "./models/user.model.js";
-import { OrganizationModel } from "./models/organization.model.js";
-import { MembershipModel } from "./models/membership.model.js";
+} from "./config/database.ts";
+import { UserModel } from "./models/user.model.ts";
+import { OrganizationModel } from "./models/organization.model.ts";
+import { MembershipModel } from "./models/membership.model.ts";
+import { ProjectModel } from "./models/project.model.ts";
+import { IssueModel } from "./models/issue.model.ts";
 
 const server = createServer(app);
 
@@ -60,6 +62,8 @@ const startServer = async (): Promise<void> => {
   UserModel.init(),
   OrganizationModel.init(),
   MembershipModel.init(),
+   ProjectModel.init(),
+  IssueModel.init(),
 ]);
 
     server.listen(env.PORT, () => {

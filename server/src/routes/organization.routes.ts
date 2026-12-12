@@ -5,15 +5,15 @@ import {
   list,
   getById,
   update,
-} from "../controllers/organization.controller.js";
-import { organizationMembershipRouter } from "./membership.routes.js";
-
-import { authenticate } from "../middleware/auth.middleware.js";
+} from "../controllers/organization.controller.ts";
+import { organizationMembershipRouter } from "./membership.routes.ts";
+import { projectRouter } from "./project.routes.ts";
+import { authenticate } from "../middleware/auth.middleware.ts";
 
 import {
   requireMembership,
   requireAdmin,
-} from "../middleware/membership.middleware.js";
+} from "../middleware/membership.middleware.ts";
 
 export const organizationRouter = Router();
 
@@ -39,4 +39,8 @@ organizationRouter.patch(
 organizationRouter.use(
   "/:orgId",
   organizationMembershipRouter
+);
+organizationRouter.use(
+  "/:orgId/projects",
+  projectRouter
 );
