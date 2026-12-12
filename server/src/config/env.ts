@@ -23,10 +23,12 @@ const envSchema = z.object({
   CLIENT_URL: z
     .string()
     .url()
-    .refine((value) => /^https?:\/\//.test(value), {
-      message: "CLIENT_URL must use HTTP or HTTPS",
-    })
+    .refine((value) => /^https?:\/\//.test(value))
     .default("http://localhost:5173"),
+
+  JWT_SECRET: z.string().min(64, {
+    message: "JWT_SECRET must contain at least 64 characters",
+  }),
 });
 
 const result = envSchema.safeParse(process.env);

@@ -2,6 +2,9 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import mongoose from "mongoose";
+import swaggerUi from "swagger-ui-express";
+import { swaggerDocument } from "./config/swagger.js";
+import { authRouter } from "./routes/auth.routes.js";
 
 import { env } from "./config/env.js";
 import {
@@ -45,8 +48,23 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
-// Future API routes will be registered here
+// OpenAPI specification
+app.get("/api/docs.json", (_req, res) => {
+  res.json(swaggerDocument);
+});
 
+// Swagger UI
+app.use(
+  "/api/docs",
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerDocument, {
+    customSiteTitle: "DevTrack API Documentation",
+  })
+);
+
+// Future API routes will be registered here
+// Authentication routes
+app.use("/api/auth", authRouter);
 // Error-handling middleware
 app.use(notFound);
 app.use(errorHandler);
