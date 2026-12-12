@@ -5,6 +5,9 @@ import {
   connectDatabase,
   disconnectDatabase,
 } from "./config/database.js";
+import { UserModel } from "./models/user.model.js";
+import { OrganizationModel } from "./models/organization.model.js";
+import { MembershipModel } from "./models/membership.model.js";
 
 const server = createServer(app);
 
@@ -53,6 +56,11 @@ const shutdown = async (
 const startServer = async (): Promise<void> => {
   try {
     await connectDatabase();
+    await Promise.all([
+  UserModel.init(),
+  OrganizationModel.init(),
+  MembershipModel.init(),
+]);
 
     server.listen(env.PORT, () => {
       console.log(`DevTrack API running on port ${env.PORT}`);

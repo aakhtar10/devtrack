@@ -5,7 +5,8 @@ import mongoose from "mongoose";
 import swaggerUi from "swagger-ui-express";
 import { swaggerDocument } from "./config/swagger.js";
 import { authRouter } from "./routes/auth.routes.js";
-
+import { organizationRouter } from "./routes/organization.routes.js";
+import { invitationRouter } from "./routes/membership.routes.js";
 import { env } from "./config/env.js";
 import {
   notFound,
@@ -65,6 +66,8 @@ app.use(
 // Future API routes will be registered here
 // Authentication routes
 app.use("/api/auth", authRouter);
+app.use("/api/organizations", organizationRouter);
+app.use("/api/invitations", invitationRouter);
 // Error-handling middleware
 app.use(notFound);
 app.use(errorHandler);

@@ -19,7 +19,44 @@ const requestBody = (schema: string) => ({
     },
   },
 });
+const organizationIdParam = {
+  name: "orgId",
+  in: "path",
+  required: true,
+  description: "Organization MongoDB ObjectId",
+  schema: {
+    type: "string",
+    pattern: "^[a-fA-F0-9]{24}$",
+    example: "675a12345678901234567890",
+  },
+};
 
+const membershipIdParam = {
+  name: "membershipId",
+  in: "path",
+  required: true,
+  description: "Membership MongoDB ObjectId",
+  schema: {
+    type: "string",
+    pattern: "^[a-fA-F0-9]{24}$",
+  },
+};
+
+const membershipAuthErrors = {
+  "401": response("Unauthorized", "ErrorResponse"),
+  "500": response("Internal server error", "ErrorResponse"),
+};
+
+const membershipScopedErrors = {
+  ...membershipAuthErrors,
+  "400": response("Invalid input", "ErrorResponse"),
+  "404": response("Resource not found", "ErrorResponse"),
+};
+
+const membershipAdminErrors = {
+  ...membershipScopedErrors,
+  "403": response("Admin access required", "ErrorResponse"),
+};
 export const swaggerDocument = {
   openapi: "3.0.3",
 
@@ -197,6 +234,196 @@ export const swaggerDocument = {
           },
         },
       },
+    CreateOrganizationInput: {
+  type: "object",
+  required: ["name"],
+  additionalProperties: false,
+  properties: {
+    name: {
+      type: "string",
+      minLength: 2,
+      maxLength: 100,
+      example: "DevStudio",
+    },
+    description: {
+      type: "string",
+      maxLength: 1000,
+      example: "Software development team",
+    },
+  },
+},
+
+UpdateOrganizationInput: {
+  type: "object",
+  minProperties: 1,
+  additionalProperties: false,
+  properties: {
+    name: {
+      type: "string",
+      minLength: 2,
+      maxLength: 100,
+    },
+    description: {
+      type: "string",
+      maxLength: 1000,
+    },
+  },
+},
+
+Organization: {
+  type: "object",
+  properties: {
+    id: { type: "string" },
+    name: { type: "string" },
+    description: { type: "string" },
+    createdBy: { type: "string" },
+    role: {
+      type: "string",
+      enum: ["admin", "member"],
+    },
+    createdAt: {
+      type: "string",
+      format: "date-time",
+    },
+    updatedAt: {
+      type: "string",
+      format: "date-time",
+    },
+  },
+},
+
+OrganizationResponse: {
+  type: "object",
+  properties: {
+    success: { type: "boolean" },
+    message: { type: "string" },
+    data: {
+      $ref: "#/components/schemas/Organization",
+    },
+  },
+},
+
+OrganizationListResponse: {
+  type: "object",
+  properties: {
+    success: { type: "boolean" },
+    message: { type: "string" },
+    data: {
+      type: "array",
+      items: {
+        $ref: "#/components/schemas/Organization",
+      },
+    },
+  },
+},
+InviteMemberInput: {
+  type: "object",
+  required: ["email"],
+  additionalProperties: false,
+  properties: {
+    email: {
+      type: "string",
+      format: "email",
+      maxLength: 254,
+      example: "developer@example.com",
+    },
+  },
+},
+
+Membership: {
+  type: "object",
+  properties: {
+    id: { type: "string" },
+    organizationId: {
+      type: "string",
+      nullable: true,
+    },
+    userId: {
+      type: "string",
+      nullable: true,
+    },
+    role: {
+      type: "string",
+      enum: ["admin", "member"],
+    },
+    status: {
+      type: "string",
+      enum: ["pending", "active"],
+    },
+    invitedBy: {
+      type: "string",
+      nullable: true,
+    },
+    user: {
+      type: "object",
+      nullable: true,
+      properties: {
+        id: { type: "string" },
+        name: { type: "string" },
+        email: {
+          type: "string",
+          format: "email",
+        },
+      },
+    },
+    organization: {
+      type: "object",
+      nullable: true,
+      properties: {
+        id: { type: "string" },
+        name: { type: "string" },
+        description: { type: "string" },
+      },
+    },
+    createdAt: {
+      type: "string",
+      format: "date-time",
+    },
+    updatedAt: {
+      type: "string",
+      format: "date-time",
+    },
+  },
+},
+
+MembershipResponse: {
+  type: "object",
+  properties: {
+    success: { type: "boolean" },
+    message: { type: "string" },
+    data: {
+      $ref: "#/components/schemas/Membership",
+    },
+  },
+},
+
+MembershipListResponse: {
+  type: "object",
+  properties: {
+    success: { type: "boolean" },
+    message: { type: "string" },
+    data: {
+      type: "array",
+      items: {
+        $ref: "#/components/schemas/Membership",
+      },
+    },
+  },
+},
+
+MembershipDeletionResponse: {
+  type: "object",
+  properties: {
+    success: { type: "boolean" },
+    message: { type: "string" },
+    data: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+      },
+    },
+  },
+},
     },
   },
 
@@ -252,5 +479,199 @@ export const swaggerDocument = {
         },
       },
     },
+    "/organizations": {
+  post: {
+    tags: ["Organizations"],
+    summary: "Create a new organization",
+    description: "The creator becomes an active administrator.",
+    security: [{ bearerAuth: [] }],
+    requestBody: requestBody("CreateOrganizationInput"),
+    responses: {
+      "201": response(
+        "Organization created",
+        "OrganizationResponse"
+      ),
+      "400": response("Validation failed", "ErrorResponse"),
+      "401": response("Unauthorized", "ErrorResponse"),
+      "500": response("Internal server error", "ErrorResponse"),
+    },
+  },
+
+  get: {
+    tags: ["Organizations"],
+    summary: "List my active organizations",
+    security: [{ bearerAuth: [] }],
+    responses: {
+      "200": response(
+        "Organizations retrieved",
+        "OrganizationListResponse"
+      ),
+      "401": response("Unauthorized", "ErrorResponse"),
+      "500": response("Internal server error", "ErrorResponse"),
+    },
+  },
+},
+
+"/organizations/{orgId}": {
+  parameters: [organizationIdParam],
+
+  get: {
+    tags: ["Organizations"],
+    summary: "Get organization details",
+    security: [{ bearerAuth: [] }],
+    responses: {
+      "200": response(
+        "Organization retrieved",
+        "OrganizationResponse"
+      ),
+      "400": response("Invalid organization ID", "ErrorResponse"),
+      "401": response("Unauthorized", "ErrorResponse"),
+      "404": response("Organization not found", "ErrorResponse"),
+      "500": response("Internal server error", "ErrorResponse"),
+    },
+  },
+
+  patch: {
+    tags: ["Organizations"],
+    summary: "Update organization details",
+    description: "Requires an active admin membership.",
+    security: [{ bearerAuth: [] }],
+    requestBody: requestBody("UpdateOrganizationInput"),
+    responses: {
+      "200": response(
+        "Organization updated",
+        "OrganizationResponse"
+      ),
+      "400": response("Validation failed", "ErrorResponse"),
+      "401": response("Unauthorized", "ErrorResponse"),
+      "403": response("Admin access required", "ErrorResponse"),
+      "404": response("Organization not found", "ErrorResponse"),
+      "500": response("Internal server error", "ErrorResponse"),
+    },
+  },
+},
+"/organizations/{orgId}/members": {
+  parameters: [organizationIdParam],
+
+  get: {
+    tags: ["Memberships"],
+    summary: "List active organization members",
+    security: [{ bearerAuth: [] }],
+    responses: {
+      "200": response(
+        "Members retrieved",
+        "MembershipListResponse"
+      ),
+      ...membershipScopedErrors,
+    },
+  },
+},
+
+"/organizations/{orgId}/invitations": {
+  parameters: [organizationIdParam],
+
+  post: {
+    tags: ["Memberships"],
+    summary: "Invite a registered developer",
+    description: "Requires an administrator membership.",
+    security: [{ bearerAuth: [] }],
+    requestBody: requestBody("InviteMemberInput"),
+    responses: {
+      "201": response(
+        "Invitation sent",
+        "MembershipResponse"
+      ),
+      "409": response(
+        "Membership already exists",
+        "ErrorResponse"
+      ),
+      ...membershipAdminErrors,
+    },
+  },
+
+  get: {
+    tags: ["Memberships"],
+    summary: "List pending organization invitations",
+    description: "Requires administrator access.",
+    security: [{ bearerAuth: [] }],
+    responses: {
+      "200": response(
+        "Invitations retrieved",
+        "MembershipListResponse"
+      ),
+      ...membershipAdminErrors,
+    },
+  },
+},
+
+"/organizations/{orgId}/invitations/{membershipId}": {
+  parameters: [
+    organizationIdParam,
+    membershipIdParam,
+  ],
+
+  delete: {
+    tags: ["Memberships"],
+    summary: "Cancel a pending invitation",
+    security: [{ bearerAuth: [] }],
+    responses: {
+      "200": response(
+        "Invitation cancelled",
+        "MembershipDeletionResponse"
+      ),
+      ...membershipAdminErrors,
+    },
+  },
+},
+"/invitations": {
+  get: {
+    tags: ["Memberships"],
+    summary: "List my pending invitations",
+    security: [{ bearerAuth: [] }],
+    responses: {
+      "200": response(
+        "Invitations retrieved",
+        "MembershipListResponse"
+      ),
+      ...membershipAuthErrors,
+    },
+  },
+},
+
+"/invitations/{membershipId}/accept": {
+  parameters: [membershipIdParam],
+
+  post: {
+    tags: ["Memberships"],
+    summary: "Accept an invitation",
+    description: "Only the invited recipient can accept.",
+    security: [{ bearerAuth: [] }],
+    responses: {
+      "200": response(
+        "Invitation accepted",
+        "MembershipResponse"
+      ),
+      ...membershipScopedErrors,
+    },
+  },
+},
+
+"/invitations/{membershipId}": {
+  parameters: [membershipIdParam],
+
+  delete: {
+    tags: ["Memberships"],
+    summary: "Decline an invitation",
+    description: "Only the invited recipient can decline.",
+    security: [{ bearerAuth: [] }],
+    responses: {
+      "200": response(
+        "Invitation declined",
+        "MembershipDeletionResponse"
+      ),
+      ...membershipScopedErrors,
+    },
+  },
+},
   },
 };
