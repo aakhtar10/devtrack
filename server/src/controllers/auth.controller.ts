@@ -1,4 +1,7 @@
-import type { RequestHandler } from "express";
+import type {
+  RequestHandler,
+  CookieOptions,
+} from "express";
 
 import {
   registerSchema,
@@ -12,8 +15,6 @@ import {
 } from "../services/auth.service.js";
 
 import { AppError } from "../utils/app-error.js";
-import type { CookieOptions } from "express";
-
 import { env } from "../config/env.js";
 
 const sessionCookieOptions: CookieOptions = {
@@ -23,16 +24,18 @@ const sessionCookieOptions: CookieOptions = {
   path: "/",
 };
 
+// Register
 export const register: RequestHandler = async (req, res) => {
   const input = registerSchema.parse(req.body);
 
   const result = await registerUser(input);
+
   if (req.get("X-DevTrack-CSRF") === "1") {
-  res.cookie("devtrack_session", result.token, {
-    ...sessionCookieOptions,
-    maxAge: 60 * 60 * 1000,
-  });
-}
+    res.cookie("devtrack_session", result.token, {
+      ...sessionCookieOptions,
+      maxAge: 60 * 60 * 1000,
+    });
+  }
 
   res.status(201).json({
     success: true,
@@ -41,10 +44,18 @@ export const register: RequestHandler = async (req, res) => {
   });
 };
 
+// Login
 export const login: RequestHandler = async (req, res) => {
   const input = loginSchema.parse(req.body);
 
   const result = await loginUser(input);
+
+  if (req.get("X-DevTrack-CSRF") === "1") {
+    res.cookie("devtrack_session", result.token, {
+      ...sessionCookieOptions,
+      maxAge: 60 * 60 * 1000,
+    });
+  }
 
   res.status(200).json({
     success: true,
@@ -53,12 +64,16 @@ export const login: RequestHandler = async (req, res) => {
   });
 };
 
+// Logout
 export const logout: RequestHandler = (req, res) => {
   if (req.get("X-DevTrack-CSRF") !== "1") {
     throw new AppError("Invalid logout request", 403);
   }
 
-  res.clearCookie("devtrack_session", sessionCookieOptions);
+  res.clearCookie(
+    "devtrack_session",
+    sessionCookieOptions
+  );
 
   res.status(200).json({
     success: true,
@@ -66,6 +81,7 @@ export const logout: RequestHandler = (req, res) => {
   });
 };
 
+// Get current user
 export const getMe: RequestHandler = async (_req, res) => {
   const userId: unknown = res.locals.userId;
 
