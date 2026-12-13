@@ -13,29 +13,41 @@ import { AuthLayout } from "@/layouts/auth-layout";
 
 import { LoginPage } from "@/features/auth/pages/login-page";
 import { RegisterPage } from "@/features/auth/pages/register-page";
+import {
+  OrganizationsPage,
+} from "@/features/organizations/pages/organizations-page";
+import {
+  OrganizationSettingsPage,
+} from "@/features/organizations/pages/organization-settings-page";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
 
 import { Button } from "@/components/ui/button";
+import {
+  DashboardLayout,
+} from "@/layouts/dashboard-layout";
 
-// Temporary page until we implement organization management
-function OrganizationsPlaceholder() {
-  const { user, logout } = useAuth();
+import {
+  useOrganizationWorkspace,
+} from "@/features/organizations/hooks/use-organization-workspace";
+
+function WorkspacePlaceholder({
+  title,
+}: {
+  title: string;
+}) {
+  const organization = useOrganizationWorkspace();
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-4 bg-background text-foreground">
+    <div className="space-y-2">
       <h1 className="text-3xl font-semibold tracking-tight">
-        Welcome, {user?.name}
+        {title}
       </h1>
 
       <p className="text-muted-foreground">
-        Your organization workspace is coming next.
+        {title} for {organization.name}.
       </p>
-
-      <Button variant="outline" onClick={logout}>
-        Logout
-      </Button>
-    </main>
+    </div>
   );
 }
 
@@ -81,15 +93,52 @@ export function AppRouter() {
         </Route>
 
         {/* Protected routes */}
-        <Route element={<ProtectedRoute />}>
-          <Route
-            path="/organizations"
-            element={<OrganizationsPlaceholder />}
-          />
-        </Route>
+     <Route element={<ProtectedRoute />}>
+  <Route
+    path="/organizations"
+    element={<OrganizationsPage />}
+  />
+
+  <Route
+    path="/organizations/:orgId"
+    element={<DashboardLayout />}
+  >
+    <Route
+      index
+      element={<Navigate to="dashboard" replace />}
+    />
+
+    <Route
+      path="dashboard"
+      element={<WorkspacePlaceholder title="Dashboard" />}
+    />
+
+    <Route
+      path="projects"
+      element={<WorkspacePlaceholder title="Projects" />}
+    />
+
+    <Route
+      path="issues"
+      element={<WorkspacePlaceholder title="Issues" />}
+    />
+
+    <Route
+      path="team"
+      element={<WorkspacePlaceholder title="Team" />}
+    />
+
+             <Route
+  path="settings"
+  element={<OrganizationSettingsPage />}
+/>
+  </Route>
+</Route>
+
 
         {/* Fallback route */}
         <Route path="*" element={<NotFoundPage />} />
+
       </Routes>
     </BrowserRouter>
   );
