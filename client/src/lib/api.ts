@@ -1,6 +1,5 @@
 import axios from "axios";
 
-import { env } from "@/config/env";
 
 export const AUTH_EXPIRED_EVENT =
   "devtrack:auth-expired";
