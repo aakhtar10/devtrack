@@ -6,36 +6,31 @@ import {
   Link,
 } from "react-router-dom";
 
+// Route guards
 import { ProtectedRoute } from "./guards/protected-route";
 import { GuestRoute } from "./guards/guest-route";
 
+// Layouts
 import { AuthLayout } from "@/layouts/auth-layout";
+import { DashboardLayout } from "@/layouts/dashboard-layout";
 
+// Authentication pages
 import { LoginPage } from "@/features/auth/pages/login-page";
 import { RegisterPage } from "@/features/auth/pages/register-page";
-import {
-  OrganizationsPage,
-} from "@/features/organizations/pages/organizations-page";
-import {
-  OrganizationSettingsPage,
-} from "@/features/organizations/pages/organization-settings-page";
 
-import { useAuth } from "@/features/auth/hooks/use-auth";
+// Organization pages
+import { OrganizationsPage } from "@/features/organizations/pages/organizations-page";
+import { OrganizationSettingsPage } from "@/features/organizations/pages/organization-settings-page";
 
-import { Button } from "@/components/ui/button";
-import {
-  DashboardLayout,
-} from "@/layouts/dashboard-layout";
+// Membership pages
+import { InvitationsPage } from "@/features/memberships/pages/invitations-page";
+import { TeamPage } from "@/features/memberships/pages/team-page";
 
-import {
-  useOrganizationWorkspace,
-} from "@/features/organizations/hooks/use-organization-workspace";
+// Hooks
+import { useOrganizationWorkspace } from "@/features/organizations/hooks/use-organization-workspace";
 
-function WorkspacePlaceholder({
-  title,
-}: {
-  title: string;
-}) {
+// Temporary workspace pages
+function WorkspacePlaceholder({ title }: { title: string }) {
   const organization = useOrganizationWorkspace();
 
   return (
@@ -51,6 +46,7 @@ function WorkspacePlaceholder({
   );
 }
 
+// 404 page
 function NotFoundPage() {
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-4">
@@ -74,6 +70,7 @@ export function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
+
         {/* Default route */}
         <Route
           path="/"
@@ -83,58 +80,71 @@ export function AppRouter() {
         {/* Guest routes */}
         <Route element={<GuestRoute />}>
           <Route element={<AuthLayout />}>
+
             <Route path="/login" element={<LoginPage />} />
 
             <Route
               path="/register"
               element={<RegisterPage />}
             />
+
           </Route>
         </Route>
 
         {/* Protected routes */}
-     <Route element={<ProtectedRoute />}>
-  <Route
-    path="/organizations"
-    element={<OrganizationsPage />}
-  />
+        <Route element={<ProtectedRoute />}>
 
-  <Route
-    path="/organizations/:orgId"
-    element={<DashboardLayout />}
-  >
-    <Route
-      index
-      element={<Navigate to="dashboard" replace />}
-    />
+          {/* Organization selection */}
+          <Route
+            path="/organizations"
+            element={<OrganizationsPage />}
+          />
 
-    <Route
-      path="dashboard"
-      element={<WorkspacePlaceholder title="Dashboard" />}
-    />
+          {/* User-specific invitations */}
+          <Route
+            path="/invitations"
+            element={<InvitationsPage />}
+          />
 
-    <Route
-      path="projects"
-      element={<WorkspacePlaceholder title="Projects" />}
-    />
+          {/* Organization-specific workspace */}
+          <Route
+            path="/organizations/:orgId"
+            element={<DashboardLayout />}
+          >
 
-    <Route
-      path="issues"
-      element={<WorkspacePlaceholder title="Issues" />}
-    />
+            <Route
+              index
+              element={<Navigate to="dashboard" replace />}
+            />
 
-    <Route
-      path="team"
-      element={<WorkspacePlaceholder title="Team" />}
-    />
+            <Route
+              path="dashboard"
+              element={<WorkspacePlaceholder title="Dashboard" />}
+            />
 
-             <Route
-  path="settings"
-  element={<OrganizationSettingsPage />}
-/>
-  </Route>
-</Route>
+            <Route
+              path="projects"
+              element={<WorkspacePlaceholder title="Projects" />}
+            />
 
+            <Route
+              path="issues"
+              element={<WorkspacePlaceholder title="Issues" />}
+            />
+
+            <Route
+              path="team"
+              element={<TeamPage />}
+            />
+
+            <Route
+              path="settings"
+              element={<OrganizationSettingsPage />}
+            />
+
+          </Route>
+
+        </Route>
 
         {/* Fallback route */}
         <Route path="*" element={<NotFoundPage />} />

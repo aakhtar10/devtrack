@@ -10,9 +10,11 @@ export interface AuthContextValue {
 
   isAuthenticated: boolean;
 
+  isInitializing: boolean;
+
   login: (input: LoginInput) => Promise<void>;
 
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 export const AuthContext = createContext<

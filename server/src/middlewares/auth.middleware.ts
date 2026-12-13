@@ -9,13 +9,19 @@ export const authenticate: RequestHandler = async (
   res,
   next
 ) => {
-  const authorization = req.get("authorization");
+ const authorization = req.get("authorization");
 
-  const token = authorization?.match(/^Bearer\s+(\S+)$/i)?.[1];
+const cookieToken = req.cookies?.devtrack_session;
 
-  if (!token) {
-    throw new AppError("Authentication required", 401);
-  }
+const token = authorization
+  ? authorization.match(/^Bearer\s+(\S+)$/i)?.[1]
+  : typeof cookieToken === "string"
+    ? cookieToken
+    : undefined;
+
+if (!token) {
+  throw new AppError("Authentication required", 401);
+}
 
   const userId = verifyToken(token);
 

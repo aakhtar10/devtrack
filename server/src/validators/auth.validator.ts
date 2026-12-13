@@ -28,9 +28,9 @@ export const registerSchema = z.strictObject({
   email: emailSchema,
 
   password: passwordSchema.refine(
-    (password) => Array.from(password).length >= 15,
+    (password) => Array.from(password).length >= 8,
     {
-      message: "Password must contain at least 15 characters",
+      message: "Password must contain at least 8 characters",
     }
   ),
 });

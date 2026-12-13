@@ -12,22 +12,42 @@ import {
   notFound,
   errorHandler,
 } from "./middlewares/error.middleware.js";
-
+import cookieParser from "cookie-parser";
+import { AppError } from "./utils/app-error.js";
 export const app = express();
 
 // Security middleware
 app.use(helmet());
 
-// Cross-origin resource sharing
 app.use(
   cors({
     origin: env.CLIENT_URL,
+    credentials: true,
   })
 );
+
+app.use(cookieParser());
 
 // Request body parsing
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use((req, _res, next) => {
+  const safeMethod = ["GET", "HEAD", "OPTIONS"].includes(
+    req.method
+  );
+
+  if (
+    !safeMethod &&
+    req.cookies?.devtrack_session &&
+    !req.get("authorization") &&
+    req.get("X-DevTrack-CSRF") !== "1"
+  ) {
+    return next(new AppError("Invalid request origin", 403));
+  }
+
+  next();
+});
 
 // Health-check endpoint
 app.get("/api/health", (_req, res) => {

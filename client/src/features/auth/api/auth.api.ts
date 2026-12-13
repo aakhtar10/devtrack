@@ -42,6 +42,10 @@ export async function login(
   };
 }
 
+export async function logout(): Promise<void> {
+  await api.post("/auth/logout");
+}
+
 export async function getMe(): Promise<User> {
   const response = await api.get<
     ApiResponse<User | { user: User }>

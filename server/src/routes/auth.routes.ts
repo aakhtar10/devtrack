@@ -4,6 +4,7 @@ import {
   register,
   login,
   getMe,
+  logout,
 } from "../controllers/auth.controller.js";
 
 import { authenticate } from "../middlewares/auth.middleware.js";
@@ -13,5 +14,5 @@ export const authRouter = Router();
 authRouter.post("/register", register);
 
 authRouter.post("/login", login);
-
+authRouter.post("/logout", logout);
 authRouter.get("/me", authenticate, getMe);

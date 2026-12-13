@@ -8,64 +8,121 @@ import {
 import type { PropsWithChildren } from "react";
 
 import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
-import {
-  setAccessToken,
-  clearAccessToken,
-  AUTH_EXPIRED_EVENT,
-} from "@/lib/api";
+import { AUTH_EXPIRED_EVENT } from "@/lib/api";
 
 import { AuthContext } from "./auth-context";
 
-import { login as loginRequest } from "../api/auth.api";
+import {
+  login as loginRequest,
+  logout as logoutRequest,
+  getMe,
+} from "../api/auth.api";
 
 import type {
   User,
   LoginInput,
 } from "../types/auth.types";
 
-export function AuthProvider({ children }: PropsWithChildren) {
+export function AuthProvider({
+  children,
+}: PropsWithChildren) {
   const [user, setUser] = useState<User | null>(null);
+
+  const [isInitializing, setIsInitializing] =
+    useState(true);
 
   const queryClient = useQueryClient();
 
-  const login = useCallback(
-    async (input: LoginInput): Promise<void> => {
-      const session = await loginRequest(input);
+  // Restore authentication on page reload
+  useEffect(() => {
+    let active = true;
 
-      queryClient.clear();
+    async function initializeAuth() {
+      try {
+        const currentUser = await getMe();
 
-      setAccessToken(session.accessToken);
+        if (active) {
+          setUser(currentUser);
+        }
+      } catch {
+        if (active) {
+          setUser(null);
+        }
+      } finally {
+        if (active) {
+          setIsInitializing(false);
+        }
+      }
+    }
 
-      setUser(session.user);
-    },
-    [queryClient]
-  );
+    void initializeAuth();
 
-  const logout = useCallback(() => {
-    clearAccessToken();
+    return () => {
+      active = false;
+    };
+  }, []);
 
+  // Clear local authentication state
+  const clearSession = useCallback(() => {
     setUser(null);
 
     queryClient.clear();
   }, [queryClient]);
 
+  // Login
+  const login = useCallback(
+  async (input: LoginInput): Promise<void> => {
+    await loginRequest(input);
+
+    // Verify that cookie-based authentication works
+    const currentUser = await getMe();
+
+    queryClient.clear();
+
+    setUser(currentUser);
+  },
+  [queryClient]
+);
+
+  // Logout
+  const logout = useCallback(async () => {
+    try {
+      await logoutRequest();
+
+      clearSession();
+    } catch {
+      toast.error(
+        "Unable to log out. Please try again."
+      );
+    }
+  }, [clearSession]);
+
+  // Handle expired authentication
   useEffect(() => {
-    window.addEventListener(AUTH_EXPIRED_EVENT, logout);
+    window.addEventListener(
+      AUTH_EXPIRED_EVENT,
+      clearSession
+    );
 
     return () => {
-      window.removeEventListener(AUTH_EXPIRED_EVENT, logout);
+      window.removeEventListener(
+        AUTH_EXPIRED_EVENT,
+        clearSession
+      );
     };
-  }, [logout]);
+  }, [clearSession]);
 
   const value = useMemo(
     () => ({
       user,
       isAuthenticated: user !== null,
+      isInitializing,
       login,
       logout,
     }),
-    [user, login, logout]
+    [user, isInitializing, login, logout]
   );
 
   return (

@@ -12,11 +12,27 @@ import {
 } from "../services/auth.service.js";
 
 import { AppError } from "../utils/app-error.js";
+import type { CookieOptions } from "express";
+
+import { env } from "../config/env.js";
+
+const sessionCookieOptions: CookieOptions = {
+  httpOnly: true,
+  secure: env.NODE_ENV === "production",
+  sameSite: "strict",
+  path: "/",
+};
 
 export const register: RequestHandler = async (req, res) => {
   const input = registerSchema.parse(req.body);
 
   const result = await registerUser(input);
+  if (req.get("X-DevTrack-CSRF") === "1") {
+  res.cookie("devtrack_session", result.token, {
+    ...sessionCookieOptions,
+    maxAge: 60 * 60 * 1000,
+  });
+}
 
   res.status(201).json({
     success: true,
@@ -34,6 +50,19 @@ export const login: RequestHandler = async (req, res) => {
     success: true,
     message: "Login successful",
     data: result,
+  });
+};
+
+export const logout: RequestHandler = (req, res) => {
+  if (req.get("X-DevTrack-CSRF") !== "1") {
+    throw new AppError("Invalid logout request", 403);
+  }
+
+  res.clearCookie("devtrack_session", sessionCookieOptions);
+
+  res.status(200).json({
+    success: true,
+    message: "Logged out successfully",
   });
 };
 
