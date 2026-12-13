@@ -110,98 +110,106 @@ export function DashboardLayout() {
   const basePath = `/organizations/${organization.id}`;
 
   return (
-    <div className="min-h-svh bg-background md:grid md:grid-cols-[240px_minmax(0,1fr)]">
+    <div className="flex h-dvh flex-col overflow-hidden bg-background md:grid md:grid-cols-[240px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]">
 
-      {/* Sidebar */}
-      <aside className="flex flex-col gap-6 border-b bg-card p-4 md:min-h-svh md:border-b-0 md:border-r">
+      {/* Fixed Sidebar */}
+      <aside className="flex max-h-[45dvh] shrink-0 flex-col overflow-y-auto border-b bg-card md:h-full md:max-h-none md:min-h-0 md:overflow-hidden md:border-b-0 md:border-r">
 
         {/* Logo */}
-        <Link
-          to="/organizations"
-          className="flex items-center gap-3 px-2"
-        >
-          <div className="flex size-9 items-center justify-center rounded-lg bg-indigo-600 text-white">
-            <Layers className="size-5" />
-          </div>
-
-          <span className="text-lg font-semibold">
-            DevTrack
-          </span>
-        </Link>
-
-        {/* Organization switcher */}
-        <div className="space-y-2">
-          <label
-            htmlFor="organization-switcher"
-            className="px-1 text-xs font-medium text-muted-foreground"
+        <div className="shrink-0 p-4">
+          <Link
+            to="/organizations"
+            className="flex items-center gap-3 px-2"
           >
-            Workspace
-          </label>
+            <div className="flex size-9 items-center justify-center rounded-lg bg-indigo-600 text-white">
+              <Layers className="size-5" />
+            </div>
 
-          <select
-            id="organization-switcher"
-            value={organization.id}
-            onChange={(event) => {
-              navigate(
-                `/organizations/${event.target.value}/dashboard`
-              );
-            }}
-            className="w-full rounded-md border bg-background px-3 py-2 text-sm"
-          >
-            {organizations?.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-
-          <Badge variant="secondary">
-            {organization.role === "admin"
-              ? "Admin"
-              : "Member"}
-          </Badge>
+            <span className="text-lg font-semibold tracking-tight">
+              DevTrack
+            </span>
+          </Link>
         </div>
 
-        {/* Workspace navigation */}
-        <nav className="flex flex-wrap gap-1 md:flex-col">
-          {navigationItems
-            .filter(
-              (item) =>
-                !item.adminOnly ||
-                organization.role === "admin"
-            )
-            .map((item) => (
-              <NavLink
-                key={item.path}
-                to={`${basePath}/${item.path}`}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  }`
-                }
-              >
-                <item.icon className="size-4" />
+        {/* Scrollable sidebar navigation */}
+        <div className="shrink-0 space-y-6 px-4 py-2 md:min-h-0 md:flex-1 md:shrink md:overflow-y-auto">
 
-                {item.label}
-              </NavLink>
-            ))}
-        </nav>
+          {/* Organization switcher */}
+          <div className="space-y-2">
+            <label
+              htmlFor="organization-switcher"
+              className="px-1 text-xs font-medium text-muted-foreground"
+            >
+              Workspace
+            </label>
 
-        {/* Sidebar footer */}
-        <div className="mt-auto space-y-4">
+            <select
+              id="organization-switcher"
+              value={organization.id}
+              onChange={(event) => {
+                navigate(
+                  `/organizations/${event.target.value}/dashboard`
+                );
+              }}
+              className="w-full cursor-pointer rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              {organizations?.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+
+            <Badge variant="secondary">
+              {organization.role === "admin"
+                ? "Admin"
+                : "Member"}
+            </Badge>
+          </div>
+
+          {/* Workspace navigation */}
+          <nav className="flex flex-wrap gap-1 md:flex-col">
+            {navigationItems
+              .filter(
+                (item) =>
+                  !item.adminOnly ||
+                  organization.role === "admin"
+              )
+              .map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={`${basePath}/${item.path}`}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
+                      isActive
+                        ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    }`
+                  }
+                >
+                  <item.icon className="size-4 shrink-0" />
+
+                  {item.label}
+                </NavLink>
+              ))}
+          </nav>
+        </div>
+
+        {/* Fixed sidebar footer */}
+        <div className="mt-auto shrink-0 space-y-4 bg-card p-4">
 
           <Link
             to="/organizations"
-            className="flex items-center gap-2 px-2 text-sm text-muted-foreground hover:text-foreground"
+            className="flex items-center gap-2 px-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="size-4" />
             All organizations
           </Link>
 
-          <div className="flex items-center justify-between border-t pt-4">
-            <div className="min-w-0">
+          {/* User profile */}
+          <div className="flex items-center justify-between gap-2 border-t pt-4">
+
+            <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">
                 {user?.name}
               </p>
@@ -211,28 +219,36 @@ export function DashboardLayout() {
               </p>
             </div>
 
+            {/* Logout */}
             <Button
               variant="ghost"
               size="icon"
-              onClick={logout}
+              onClick={() => void logout()}
               aria-label="Logout"
+              title="Logout"
+              className="shrink-0 text-muted-foreground hover:bg-red-500/10 hover:text-red-500"
             >
               <LogOut className="size-4" />
             </Button>
+
           </div>
         </div>
       </aside>
 
       {/* Main workspace */}
-      <div className="min-w-0">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
 
-        <header className="flex h-16 items-center border-b px-6">
-          <span className="text-sm font-medium">
+        {/* Fixed header */}
+        <header className="flex h-16 shrink-0 items-center justify-between border-b bg-background px-4 md:px-6">
+
+          <span className="truncate text-sm font-medium">
             {organization.name}
           </span>
+
         </header>
 
-        <main className="p-6">
+        {/* Scrollable children */}
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-4 md:p-6">
           <Outlet context={organization} />
         </main>
 

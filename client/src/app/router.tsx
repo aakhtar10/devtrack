@@ -27,24 +27,12 @@ import { InvitationsPage } from "@/features/memberships/pages/invitations-page";
 import { TeamPage } from "@/features/memberships/pages/team-page";
 
 // Hooks
-import { useOrganizationWorkspace } from "@/features/organizations/hooks/use-organization-workspace";
+import { ProjectDetailsPage } from "@/features/projects/pages/project-details-page";
+import { ProjectsPage } from "@/features/projects/pages/projects-page";
+import { IssuesPage } from "@/features/issues/pages/issues-page";
+import { DashboardPage } from "@/features/dashboard/pages/dashboard-page";
 
-// Temporary workspace pages
-function WorkspacePlaceholder({ title }: { title: string }) {
-  const organization = useOrganizationWorkspace();
 
-  return (
-    <div className="space-y-2">
-      <h1 className="text-3xl font-semibold tracking-tight">
-        {title}
-      </h1>
-
-      <p className="text-muted-foreground">
-        {title} for {organization.name}.
-      </p>
-    </div>
-  );
-}
 
 // 404 page
 function NotFoundPage() {
@@ -117,20 +105,25 @@ export function AppRouter() {
               element={<Navigate to="dashboard" replace />}
             />
 
-            <Route
-              path="dashboard"
-              element={<WorkspacePlaceholder title="Dashboard" />}
-            />
+          <Route
+  path="dashboard"
+  element={<DashboardPage />}
+/>
 
-            <Route
-              path="projects"
-              element={<WorkspacePlaceholder title="Projects" />}
-            />
+           <Route
+  path="projects"
+  element={<ProjectsPage />}
+/>
 
-            <Route
-              path="issues"
-              element={<WorkspacePlaceholder title="Issues" />}
-            />
+<Route
+  path="projects/:projectId"
+  element={<ProjectDetailsPage />}
+/>
+
+           <Route
+  path="issues"
+  element={<IssuesPage />}
+/>
 
             <Route
               path="team"

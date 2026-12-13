@@ -9,5 +9,14 @@ export default defineConfig({
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
+    
   },
+  server: {
+  proxy: {
+    "/api": {
+      target: "https://devtrack-a2pm.onrender.com",
+      changeOrigin: true,
+    },
+  },
+},
 });

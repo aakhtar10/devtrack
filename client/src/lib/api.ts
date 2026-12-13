@@ -6,16 +6,9 @@ export const AUTH_EXPIRED_EVENT =
   "devtrack:auth-expired";
 
 export const api = axios.create({
-  baseURL: env.VITE_API_URL,
-
-  timeout: 15000,
-
-  allowAbsoluteUrls: false,
-
+  baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
-
   headers: {
-    Accept: "application/json",
     "X-DevTrack-CSRF": "1",
   },
 });
