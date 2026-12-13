@@ -11,7 +11,7 @@ import { env } from "./config/env.js";
 import {
   notFound,
   errorHandler,
-} from "./middleware/error.middleware.js";
+} from "./middlewares/error.middleware.js";
 
 export const app = express();
 

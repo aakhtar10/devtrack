@@ -80,6 +80,16 @@ const projectAdminErrors = {
   ...projectErrors,
   "403": response("Admin access required", "ErrorResponse"),
 };
+const issueIdParam = {
+  name: "issueId",
+  in: "path",
+  required: true,
+  description: "Unique issue ID",
+  schema: {
+    type: "string",
+    pattern: "^[a-fA-F0-9]{24}$",
+  },
+};
 export const swaggerDocument = {
   openapi: "3.0.3",
 
@@ -545,6 +555,237 @@ ProjectDeletionResponse: {
     },
   },
 },
+Issue: {
+  type: "object",
+  required: [
+    "id",
+    "projectId",
+    "title",
+    "description",
+    "status",
+    "priority",
+    "createdBy",
+    "assigneeId",
+    "createdAt",
+    "updatedAt",
+  ],
+  properties: {
+    id: {
+      type: "string",
+    },
+    projectId: {
+      type: "string",
+    },
+    title: {
+      type: "string",
+      example: "Fix authentication bug",
+    },
+    description: {
+      type: "string",
+      example: "JWT expires earlier than expected",
+    },
+    status: {
+      type: "string",
+      enum: ["open", "in_progress", "done"],
+    },
+    priority: {
+      type: "string",
+      enum: ["low", "medium", "high", "urgent"],
+    },
+    createdBy: {
+      type: "string",
+    },
+    assigneeId: {
+      type: "string",
+      nullable: true,
+    },
+    createdAt: {
+      type: "string",
+      format: "date-time",
+    },
+    updatedAt: {
+      type: "string",
+      format: "date-time",
+    },
+  },
+},
+CreateIssueRequest: {
+  type: "object",
+  additionalProperties: false,
+  required: ["projectId", "title"],
+  properties: {
+    projectId: {
+      type: "string",
+      pattern: "^[a-fA-F0-9]{24}$",
+    },
+    title: {
+      type: "string",
+      minLength: 3,
+      maxLength: 150,
+      example: "Implement login API",
+    },
+    description: {
+      type: "string",
+      maxLength: 5000,
+      default: "",
+    },
+    status: {
+      type: "string",
+      enum: ["open", "in_progress", "done"],
+      default: "open",
+    },
+    priority: {
+      type: "string",
+      enum: ["low", "medium", "high", "urgent"],
+      default: "medium",
+    },
+    assigneeId: {
+      type: "string",
+      pattern: "^[a-fA-F0-9]{24}$",
+      nullable: true,
+      default: null,
+    },
+  },
+},
+UpdateIssueRequest: {
+  type: "object",
+  additionalProperties: false,
+  minProperties: 1,
+  properties: {
+    title: {
+      type: "string",
+      minLength: 3,
+      maxLength: 150,
+    },
+    description: {
+      type: "string",
+      maxLength: 5000,
+    },
+    status: {
+      type: "string",
+      enum: ["open", "in_progress", "done"],
+    },
+    priority: {
+      type: "string",
+      enum: ["low", "medium", "high", "urgent"],
+    },
+    assigneeId: {
+      type: "string",
+      pattern: "^[a-fA-F0-9]{24}$",
+      nullable: true,
+    },
+  },
+},
+IssueResponse: {
+  type: "object",
+  properties: {
+    success: {
+      type: "boolean",
+      example: true,
+    },
+    message: {
+      type: "string",
+    },
+    data: {
+      $ref: "#/components/schemas/Issue",
+    },
+  },
+},
+
+IssueListResponse: {
+  type: "object",
+  properties: {
+    success: {
+      type: "boolean",
+      example: true,
+    },
+    data: {
+      type: "array",
+      items: {
+        $ref: "#/components/schemas/Issue",
+      },
+    },
+  },
+},
+
+DeleteIssueResponse: {
+  type: "object",
+  properties: {
+    success: {
+      type: "boolean",
+      example: true,
+    },
+    message: {
+      type: "string",
+      example: "Issue deleted successfully",
+    },
+    data: {
+      type: "object",
+      properties: {
+        id: {
+          type: "string",
+        },
+      },
+    },
+  },
+},
+DashboardStats: {
+  type: "object",
+  required: [
+    "totalProjects",
+    "totalMembers",
+    "totalIssues",
+    "openIssues",
+    "inProgressIssues",
+    "completedIssues",
+  ],
+  properties: {
+    totalProjects: {
+      type: "integer",
+      minimum: 0,
+      example: 5,
+    },
+    totalMembers: {
+      type: "integer",
+      minimum: 0,
+      example: 8,
+    },
+    totalIssues: {
+      type: "integer",
+      minimum: 0,
+      example: 32,
+    },
+    openIssues: {
+      type: "integer",
+      minimum: 0,
+      example: 12,
+    },
+    inProgressIssues: {
+      type: "integer",
+      minimum: 0,
+      example: 8,
+    },
+    completedIssues: {
+      type: "integer",
+      minimum: 0,
+      example: 12,
+    },
+  },
+},
+
+DashboardResponse: {
+  type: "object",
+  required: ["success", "data"],
+  properties: {
+    success: {
+      type: "boolean",
+      example: true,
+    },
+    data: {
+      $ref: "#/components/schemas/DashboardStats",
+    },
+  },
+},
     },
   },
 
@@ -872,6 +1113,219 @@ ProjectDeletionResponse: {
         "ProjectDeletionResponse"
       ),
       ...projectAdminErrors,
+    },
+  },
+},
+
+"/organizations/{orgId}/issues": {
+  post: {
+    tags: ["Issues"],
+    summary: "Create an issue",
+    description:
+      "Create an issue in a project belonging to the organization.",
+
+    parameters: [organizationIdParam],
+
+    requestBody: requestBody("CreateIssueRequest"),
+
+    responses: {
+      201: response(
+        "Issue created successfully",
+        "IssueResponse"
+      ),
+      400: response(
+        "Invalid request or assignee",
+        "ErrorResponse"
+      ),
+      401: response("Unauthorized", "ErrorResponse"),
+      404: response(
+        "Organization or project not found",
+        "ErrorResponse"
+      ),
+    },
+  },
+
+  get: {
+    tags: ["Issues"],
+    summary: "List organization issues",
+    description:
+      "Retrieve organization issues with optional search and filters.",
+
+    parameters: [
+      organizationIdParam,
+      {
+        name: "search",
+        in: "query",
+        required: false,
+        description: "Search by title or description",
+        schema: {
+          type: "string",
+          maxLength: 150,
+        },
+      },
+      {
+        name: "projectId",
+        in: "query",
+        required: false,
+        description: "Filter by project ID",
+        schema: {
+          type: "string",
+          pattern: "^[a-fA-F0-9]{24}$",
+        },
+      },
+      {
+        name: "status",
+        in: "query",
+        required: false,
+        description: "Filter by issue status",
+        schema: {
+          type: "string",
+          enum: ["open", "in_progress", "done"],
+        },
+      },
+      {
+        name: "priority",
+        in: "query",
+        required: false,
+        description: "Filter by issue priority",
+        schema: {
+          type: "string",
+          enum: ["low", "medium", "high", "urgent"],
+        },
+      },
+      {
+        name: "assigneeId",
+        in: "query",
+        required: false,
+        description:
+          "Filter by user ID or use 'unassigned' for unassigned issues",
+        schema: {
+          type: "string",
+          pattern: "^([a-fA-F0-9]{24}|unassigned)$",
+        },
+      },
+    ],
+
+    responses: {
+      200: response(
+        "Issues retrieved successfully",
+        "IssueListResponse"
+      ),
+      400: response(
+        "Invalid query parameters",
+        "ErrorResponse"
+      ),
+      401: response("Unauthorized", "ErrorResponse"),
+      404: response(
+        "Organization or project not found",
+        "ErrorResponse"
+      ),
+    },
+  },
+},
+
+"/organizations/{orgId}/issues/{issueId}": {
+  get: {
+    tags: ["Issues"],
+    summary: "Get issue by ID",
+    description:
+      "Retrieve a specific issue belonging to the organization.",
+
+    parameters: [organizationIdParam, issueIdParam],
+
+    responses: {
+      200: response(
+        "Issue retrieved successfully",
+        "IssueResponse"
+      ),
+      400: response("Invalid issue ID", "ErrorResponse"),
+      401: response("Unauthorized", "ErrorResponse"),
+      404: response(
+        "Organization or issue not found",
+        "ErrorResponse"
+      ),
+    },
+  },
+
+  patch: {
+    tags: ["Issues"],
+    summary: "Update an issue",
+    description:
+      "Update issue details, status, priority or assignee.",
+
+    parameters: [organizationIdParam, issueIdParam],
+
+    requestBody: requestBody("UpdateIssueRequest"),
+
+    responses: {
+      200: response(
+        "Issue updated successfully",
+        "IssueResponse"
+      ),
+      400: response(
+        "Invalid request or assignee",
+        "ErrorResponse"
+      ),
+      401: response("Unauthorized", "ErrorResponse"),
+      404: response(
+        "Organization or issue not found",
+        "ErrorResponse"
+      ),
+    },
+  },
+
+  delete: {
+    tags: ["Issues"],
+    summary: "Delete an issue",
+    description:
+      "Only organization admins or the issue creator can delete an issue.",
+
+    parameters: [organizationIdParam, issueIdParam],
+
+    responses: {
+      200: response(
+        "Issue deleted successfully",
+        "DeleteIssueResponse"
+      ),
+      400: response("Invalid issue ID", "ErrorResponse"),
+      401: response("Unauthorized", "ErrorResponse"),
+      403: response(
+        "Insufficient permissions",
+        "ErrorResponse"
+      ),
+      404: response(
+        "Organization or issue not found",
+        "ErrorResponse"
+      ),
+    },
+  },
+},
+"/organizations/{orgId}/dashboard": {
+  get: {
+    tags: ["Dashboard"],
+    summary: "Get organization dashboard statistics",
+    description:
+      "Retrieve project count, active member count, and issue statistics for an organization. Accessible to active organization members.",
+
+    parameters: [organizationIdParam],
+
+    responses: {
+      200: response(
+        "Dashboard statistics retrieved successfully",
+        "DashboardResponse"
+      ),
+      400: response(
+        "Invalid organization ID",
+        "ErrorResponse"
+      ),
+      401: response(
+        "Unauthorized",
+        "ErrorResponse"
+      ),
+      404: response(
+        "Organization not found or access denied",
+        "ErrorResponse"
+      ),
     },
   },
 },

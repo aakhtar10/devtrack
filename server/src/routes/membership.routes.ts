@@ -10,12 +10,12 @@ import {
   cancel,
 } from "../controllers/membership.controller.js";
 
-import { authenticate } from "../middleware/auth.middleware.js";
+import { authenticate } from "../middlewares/auth.middleware.js";
 
 import {
   requireMembership,
   requireAdmin,
-} from "../middleware/membership.middleware.js";
+} from "../middlewares/membership.middleware.js";
 
 export const organizationMembershipRouter = Router({
   mergeParams: true,

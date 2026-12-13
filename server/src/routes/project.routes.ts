@@ -11,7 +11,7 @@ import {
 import {
   requireMembership,
   requireAdmin,
-} from "../middleware/membership.middleware.js";
+} from "../middlewares/membership.middleware.js";
 
 export const projectRouter = Router({
   mergeParams: true,

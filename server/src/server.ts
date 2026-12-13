@@ -1,15 +1,15 @@
 import { createServer } from "node:http";
-import { app } from "./app.ts";
-import { env } from "./config/env.ts";
+import { app } from "./app.js";
+import { env } from "./config/env.js";
 import {
   connectDatabase,
   disconnectDatabase,
-} from "./config/database.ts";
-import { UserModel } from "./models/user.model.ts";
-import { OrganizationModel } from "./models/organization.model.ts";
-import { MembershipModel } from "./models/membership.model.ts";
-import { ProjectModel } from "./models/project.model.ts";
-import { IssueModel } from "./models/issue.model.ts";
+} from "./config/database.js";
+import { UserModel } from "./models/user.model.js";
+import { OrganizationModel } from "./models/organization.model.js";
+import { MembershipModel } from "./models/membership.model.js";
+import { ProjectModel } from "./models/project.model.js";
+import { IssueModel } from "./models/issue.model.js";
 
 const server = createServer(app);
 
@@ -55,7 +55,7 @@ const shutdown = async (
   }
 };
 
-const startServer = async (): Promise<void> => {
+const starjserver = async (): Promise<void> => {
   try {
     await connectDatabase();
     await Promise.all([
@@ -91,4 +91,4 @@ process.once("SIGTERM", () => {
   void shutdown("SIGTERM");
 });
 
-void startServer();
+void starjserver();

@@ -6,7 +6,7 @@ import {
   getMe,
 } from "../controllers/auth.controller.js";
 
-import { authenticate } from "../middleware/auth.middleware.js";
+import { authenticate } from "../middlewares/auth.middleware.js";
 
 export const authRouter = Router();
 
