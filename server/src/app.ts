@@ -21,7 +21,8 @@ app.use(helmet());
 
 app.use(
   cors({
-    origin: env.CLIENT_URL,
+    origin:[ env.CLIENT_URL,"http://localhost:5173", "https://devtrack-beryl.vercel.app/api"
+],
     credentials: true,
   })
 );
