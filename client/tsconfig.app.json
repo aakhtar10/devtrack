@@ -20,10 +20,12 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true
-  },
-  "paths": {
+    "noFallthroughCasesInSwitch": true,
+
+     "paths": {
   "@/*": ["./src/*"]
 },
+  },
+ 
   "include": ["src"]
 }
